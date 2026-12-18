@@ -375,7 +375,7 @@ fn main() -> eframe::Result {
     }
     let mut options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("DuyLong Word")
+            .with_title("Pedago Văn bản")
             .with_app_id("ai.storyteller.wordcraft")
             .with_inner_size([1440.0, 920.0])
             .with_min_inner_size([760.0, 480.0])
@@ -418,7 +418,7 @@ fn main() -> eframe::Result {
     #[cfg(target_os = "macos")]
     let apple_events = &apple_events;
     eframe::run_native(
-        "DuyLong Word",
+        "Pedago Văn bản",
         options,
         Box::new(move |cc| {
             // The system region picks the new document's paper, the units and the decimal
@@ -432,7 +432,7 @@ fn main() -> eframe::Result {
             load_prefs(&mut app);
             load_user_dictionary(&mut app);
             #[cfg(not(target_arch = "wasm32"))]
-            if prefs_enabled() && control_port.is_none() && app.ui.auto_check_updates && std::env::var_os("DUYLONG_DISABLE_AUTO_UPDATE").is_none() {
+            if prefs_enabled() && control_port.is_none() && app.ui.auto_check_updates && std::env::var_os("PEDAGO_DISABLE_AUTO_UPDATE").is_none() {
                 app.update_ui.trigger_startup_check();
             }
             // A region chosen in File › Options replaces the system's for the first blank

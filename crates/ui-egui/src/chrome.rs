@@ -379,7 +379,7 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
             // Centred title.
             let title = if !app.has_document() {
                 // No document open (#1129): the app's name alone.
-                "DuyLong Word".to_string()
+                "Pedago Văn bản".to_string()
             } else {
                 format!(
                     "{} — {}",

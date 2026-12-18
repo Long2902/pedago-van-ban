@@ -341,7 +341,7 @@ pub struct UiState {
     pub update_fields_before_print: bool,
     /// The custom dictionary (File › Options › Proofing, Add to Dictionary), kept between runs.
     pub dictionary: Vec<String>,
-    /// Automatically check GitHub Releases for a newer version of DuyLong Word on startup.
+    /// Automatically check GitHub Releases for a newer version of Pedago Văn bản on startup.
     #[serde(default = "default_true")]
     pub auto_check_updates: bool,
 }
@@ -2264,9 +2264,9 @@ impl WordApp {
             ctx.open_url(egui::OpenUrl::new_tab(url));
         }
         let title = if self.has_document() {
-            format!("{}{} - {}", self.title_stem(), if self.session.dirty { " •" } else { "" }, "DuyLong Word")
+            format!("{}{} - {}", self.title_stem(), if self.session.dirty { " •" } else { "" }, "Pedago Văn bản")
         } else {
-            "DuyLong Word".to_string()
+            "Pedago Văn bản".to_string()
         };
         if title != self.sent_title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
@@ -2990,7 +2990,7 @@ mod tests {
         let a = h.state_mut();
         assert!(!a.ui.backstage, "Esc leaves the Start screen");
         assert!(!a.has_document(), "for an empty window, not a blank document");
-        assert_eq!(a.sent_title, "DuyLong Word", "the window is titled with the app alone");
+        assert_eq!(a.sent_title, "Pedago Văn bản", "the window is titled with the app alone");
         // The ribbon's commands are off, but Help, the File tab and the settings work.
         for id in ["format.bold", "text.insert", "file.save", "file.saveAs", "file.print", "edit.paste", "insert.table", "ui.print"] {
             assert!(!widgets::enabled(a, id), "{id} is off with no document");

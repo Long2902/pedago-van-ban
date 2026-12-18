@@ -1,4 +1,4 @@
-//! Native desktop auto-updater for DuyLong Word (`Long2902/wordcraft` GitHub Releases).
+//! Native desktop auto-updater for Pedago Văn bản (`Long2902/pedago-van-ban` GitHub Releases).
 //!
 //! Zero external crates: uses OS-native HTTPS (`curl.exe` with `CREATE_NO_WINDOW` + PowerShell
 //! env-var fallback on Windows, `/usr/bin/curl` on macOS, `curl` on Linux), pure safe-Rust
@@ -16,10 +16,10 @@ use std::time::Duration;
 
 use wordcraft_ui_egui::updater::{InstallKind, UpdateEvent, UpdateInfo, UpdaterService};
 
-/// Default GitHub Releases API endpoint for DuyLong Word.
-pub const DEFAULT_RELEASE_URL: &str = "https://api.github.com/repos/Long2902/wordcraft/releases/latest";
+/// Default GitHub Releases API endpoint for Pedago Văn bản.
+pub const DEFAULT_RELEASE_URL: &str = "https://api.github.com/repos/Long2902/pedago-van-ban/releases/latest";
 
-const USER_AGENT: &str = concat!("DuyLongWord/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("PedagoVanBan/", env!("CARGO_PKG_VERSION"));
 const MAX_JSON_BYTES: usize = 2 * 1024 * 1024;
 const MAX_CHECKSUMS_BYTES: usize = 1024 * 1024;
 #[cfg(target_os = "windows")]
@@ -84,7 +84,7 @@ pub fn service() -> UpdaterService {
 }
 
 fn release_endpoint() -> (String, bool) {
-    match std::env::var("DUYLONG_UPDATE_URL") {
+    match std::env::var("PEDAGO_UPDATE_URL") {
         Ok(u) if !u.trim().is_empty() => (u.trim().to_string(), true),
         _ => (DEFAULT_RELEASE_URL.to_string(), false),
     }
@@ -101,7 +101,7 @@ fn resolve_cache_dir() -> Result<PathBuf, String> {
     #[cfg(target_os = "windows")]
     {
         if let Some(local) = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()) {
-            return Ok(PathBuf::from(local).join("DuyLong Word").join("updates"));
+            return Ok(PathBuf::from(local).join("Pedago Office").join("Pedago Van Ban").join("updates"));
         }
         if let Some(settings) = wordcraft_control_key::settings_dir() {
             return Ok(settings.join("updates"));
@@ -111,7 +111,7 @@ fn resolve_cache_dir() -> Result<PathBuf, String> {
     #[cfg(target_os = "macos")]
     {
         if let Some(home) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
-            return Ok(PathBuf::from(home).join("Library").join("Caches").join("WordCraft").join("updates"));
+            return Ok(PathBuf::from(home).join("Library").join("Caches").join("PedagoVanBan").join("updates"));
         }
         if let Some(settings) = wordcraft_control_key::settings_dir() {
             return Ok(settings.join("updates"));
@@ -121,10 +121,10 @@ fn resolve_cache_dir() -> Result<PathBuf, String> {
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         if let Some(xdg) = std::env::var_os("XDG_CACHE_HOME").filter(|v| !v.is_empty()) {
-            return Ok(PathBuf::from(xdg).join("wordcraft").join("updates"));
+            return Ok(PathBuf::from(xdg).join("pedago-van-ban").join("updates"));
         }
         if let Some(home) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
-            return Ok(PathBuf::from(home).join(".cache").join("wordcraft").join("updates"));
+            return Ok(PathBuf::from(home).join(".cache").join("pedago-van-ban").join("updates"));
         }
         if let Some(settings) = wordcraft_control_key::settings_dir() {
             return Ok(settings.join("updates"));
@@ -194,7 +194,7 @@ pub fn detect_install_kind() -> InstallKind {
 
 /// Validate a URL before passing it to an external HTTP client or opening it.
 ///
-/// Unless `allow_custom` is true (when `DUYLONG_UPDATE_URL` is explicitly set for local tests),
+/// Unless `allow_custom` is true (when `PEDAGO_UPDATE_URL` is explicitly set for local tests),
 /// enforces strict `https://` and a tight GitHub host allowlist with no userinfo or alternate ports.
 pub fn validate_url(url: &str, allow_custom: bool) -> Result<(), String> {
     if url.is_empty() || url.len() > 2048 {
@@ -792,19 +792,19 @@ fn http_get_bytes(url: &str, accept: Option<&str>, max_bytes: usize, allow_custo
 }
 
 /// PowerShell 5.1-safe binary download script: uses `HttpWebRequest` with manual redirect validation
-/// (blocking userinfo, HTTPS→HTTP downgrades, and non-GitHub hosts/ports when `DUYLONG_STRICT_HOST=1`),
-/// TLS 1.2+, streaming 64 KiB chunk copy enforcing `DUYLONG_FETCH_MAX_BYTES`, and writes raw bytes
-/// directly to `$env:DUYLONG_FETCH_OUT` so OEM codepages never corrupt UTF-8 or binary payloads.
+/// (blocking userinfo, HTTPS→HTTP downgrades, and non-GitHub hosts/ports when `PEDAGO_STRICT_HOST=1`),
+/// TLS 1.2+, streaming 64 KiB chunk copy enforcing `PEDAGO_FETCH_MAX_BYTES`, and writes raw bytes
+/// directly to `$env:PEDAGO_FETCH_OUT` so OEM codepages never corrupt UTF-8 or binary payloads.
 #[cfg(any(target_os = "windows", test))]
 fn windows_ps_fetch_script() -> &'static str {
     r#"
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$requireHttps = ($env:DUYLONG_REQUIRE_HTTPS -eq '1')
-$strictHost = ($env:DUYLONG_STRICT_HOST -eq '1')
-$timeoutMs = [int]$env:DUYLONG_FETCH_TIMEOUT_MS
-$maxBytes = [int64]$env:DUYLONG_FETCH_MAX_BYTES
+$requireHttps = ($env:PEDAGO_REQUIRE_HTTPS -eq '1')
+$strictHost = ($env:PEDAGO_STRICT_HOST -eq '1')
+$timeoutMs = [int]$env:PEDAGO_FETCH_TIMEOUT_MS
+$maxBytes = [int64]$env:PEDAGO_FETCH_MAX_BYTES
 $allowedHosts = @(
     'api.github.com',
     'github.com',
@@ -812,7 +812,7 @@ $allowedHosts = @(
     'release-assets.githubusercontent.com',
     'github-releases.githubusercontent.com'
 )
-$uri = [Uri]$env:DUYLONG_FETCH_URL
+$uri = [Uri]$env:PEDAGO_FETCH_URL
 $hops = 0
 while ($true) {
     if (-not [string]::IsNullOrEmpty($uri.UserInfo)) {
@@ -835,11 +835,11 @@ while ($true) {
     $req = [System.Net.HttpWebRequest]::Create($uri)
     $req.Method = 'GET'
     $req.AllowAutoRedirect = $false
-    $req.UserAgent = $env:DUYLONG_FETCH_UA
+    $req.UserAgent = $env:PEDAGO_FETCH_UA
     $req.Timeout = $timeoutMs
     $req.ReadWriteTimeout = $timeoutMs
-    if ($env:DUYLONG_FETCH_ACCEPT) {
-        $req.Accept = $env:DUYLONG_FETCH_ACCEPT
+    if ($env:PEDAGO_FETCH_ACCEPT) {
+        $req.Accept = $env:PEDAGO_FETCH_ACCEPT
     }
     $resp = $null
     try {
@@ -865,7 +865,7 @@ while ($true) {
             throw "HTTP request failed with status $code"
         }
         $inStream = $resp.GetResponseStream()
-        $outStream = [System.IO.File]::Create($env:DUYLONG_FETCH_OUT)
+        $outStream = [System.IO.File]::Create($env:PEDAGO_FETCH_OUT)
         try {
             $buf = New-Object byte[] 65536
             [int64]$total = 0
@@ -878,7 +878,7 @@ while ($true) {
             }
         } catch {
             $outStream.Dispose()
-            Remove-Item -LiteralPath $env:DUYLONG_FETCH_OUT -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $env:PEDAGO_FETCH_OUT -Force -ErrorAction SilentlyContinue
             throw
         } finally {
             $outStream.Dispose()
@@ -902,14 +902,14 @@ fn windows_ps_get_bytes(url: &str, accept: Option<&str>, max_bytes: usize, allow
     let mut cmd = Command::new("powershell.exe");
     configure_hidden(&mut cmd);
     cmd.args(["-NoProfile", "-NonInteractive", "-Command", windows_ps_fetch_script()])
-        .env("DUYLONG_FETCH_URL", url)
-        .env("DUYLONG_FETCH_OUT", &tmp)
-        .env("DUYLONG_FETCH_UA", USER_AGENT)
-        .env("DUYLONG_FETCH_ACCEPT", accept.unwrap_or(""))
-        .env("DUYLONG_FETCH_TIMEOUT_MS", "30000")
-        .env("DUYLONG_FETCH_MAX_BYTES", max_bytes.to_string())
-        .env("DUYLONG_REQUIRE_HTTPS", if require_https { "1" } else { "0" })
-        .env("DUYLONG_STRICT_HOST", if !allow_custom { "1" } else { "0" });
+        .env("PEDAGO_FETCH_URL", url)
+        .env("PEDAGO_FETCH_OUT", &tmp)
+        .env("PEDAGO_FETCH_UA", USER_AGENT)
+        .env("PEDAGO_FETCH_ACCEPT", accept.unwrap_or(""))
+        .env("PEDAGO_FETCH_TIMEOUT_MS", "30000")
+        .env("PEDAGO_FETCH_MAX_BYTES", max_bytes.to_string())
+        .env("PEDAGO_REQUIRE_HTTPS", if require_https { "1" } else { "0" })
+        .env("PEDAGO_STRICT_HOST", if !allow_custom { "1" } else { "0" });
     let out = cmd.output().map_err(|e| format!("PowerShell fallback failed: {e}"))?;
     if !out.status.success() {
         let _ = std::fs::remove_file(&tmp);
@@ -988,14 +988,14 @@ where
     let mut cmd = Command::new("powershell.exe");
     configure_hidden(&mut cmd);
     cmd.args(["-NoProfile", "-NonInteractive", "-Command", windows_ps_fetch_script()])
-        .env("DUYLONG_FETCH_URL", url)
-        .env("DUYLONG_FETCH_OUT", part_path)
-        .env("DUYLONG_FETCH_UA", USER_AGENT)
-        .env("DUYLONG_FETCH_ACCEPT", "")
-        .env("DUYLONG_FETCH_TIMEOUT_MS", "600000")
-        .env("DUYLONG_FETCH_MAX_BYTES", MAX_DOWNLOAD_BYTES.to_string())
-        .env("DUYLONG_REQUIRE_HTTPS", if require_https { "1" } else { "0" })
-        .env("DUYLONG_STRICT_HOST", if !allow_custom { "1" } else { "0" })
+        .env("PEDAGO_FETCH_URL", url)
+        .env("PEDAGO_FETCH_OUT", part_path)
+        .env("PEDAGO_FETCH_UA", USER_AGENT)
+        .env("PEDAGO_FETCH_ACCEPT", "")
+        .env("PEDAGO_FETCH_TIMEOUT_MS", "600000")
+        .env("PEDAGO_FETCH_MAX_BYTES", MAX_DOWNLOAD_BYTES.to_string())
+        .env("PEDAGO_REQUIRE_HTTPS", if require_https { "1" } else { "0" })
+        .env("PEDAGO_STRICT_HOST", if !allow_custom { "1" } else { "0" })
         .stdout(Stdio::null())
         .stderr(Stdio::piped());
     let mut child = cmd.spawn().map_err(|e| format!("PowerShell download failed to start: {e}"))?;
@@ -1145,7 +1145,7 @@ try { Wait-Process -Id $AppPid -Timeout 30 -ErrorAction SilentlyContinue } catch
 Start-Sleep -Milliseconds 400
 $stageParent = [IO.Path]::GetDirectoryName($ZipPath)
 if (-not $stageParent) { $stageParent = [IO.Path]::GetTempPath() }
-$stage = Join-Path $stageParent ("duylong-word-stage-" + [Guid]::NewGuid().ToString('N'))
+$stage = Join-Path $stageParent ("pedago-van-ban-stage-" + [Guid]::NewGuid().ToString('N'))
 $backups = @()
 $created = @()
 try {
@@ -1297,7 +1297,7 @@ fn apply_windows_msi(file: &Path) -> Result<bool, String> {
     }
     let exe = std::env::current_exe().map_err(|e| format!("cannot locate current executable: {e}"))?;
     let seq = TEMP_SEQ.fetch_add(1, AtomicOrdering::Relaxed);
-    let script_path = update_cache_dir()?.join(format!("duylong-msi-update-{}-{seq}.ps1", std::process::id()));
+    let script_path = update_cache_dir()?.join(format!("pedago-msi-update-{}-{seq}.ps1", std::process::id()));
     std::fs::write(&script_path, windows_msi_script()).map_err(|e| format!("cannot write update helper script: {e}"))?;
     let spawned = Command::new("powershell.exe")
         .creation_flags(CREATE_NO_WINDOW)
@@ -1333,7 +1333,7 @@ fn apply_windows_portable(file: &Path) -> Result<bool, String> {
     let exe_name = exe.file_name().and_then(|n| n.to_str()).unwrap_or("wordcraft.exe");
     let exe_name = validate_portable_exe_name(exe_name)?;
     let seq = TEMP_SEQ.fetch_add(1, AtomicOrdering::Relaxed);
-    let script_path = update_cache_dir()?.join(format!("duylong-portable-update-{}-{seq}.ps1", std::process::id()));
+    let script_path = update_cache_dir()?.join(format!("pedago-portable-update-{}-{seq}.ps1", std::process::id()));
     std::fs::write(&script_path, windows_portable_script()).map_err(|e| format!("cannot write portable update helper: {e}"))?;
     let spawned = Command::new("powershell.exe")
         .creation_flags(CREATE_NO_WINDOW)
@@ -1510,21 +1510,21 @@ mod tests {
     fn url_allowlist_ipv6_sanitization_and_path_prefix_checks() {
         // Production mode (`allow_custom == false`): strict HTTPS + GitHub hosts only.
         assert!(validate_url(DEFAULT_RELEASE_URL, false).is_ok());
-        assert!(validate_url("https://github.com/Long2902/wordcraft/releases/download/v0.10.0/app.msi", false).is_ok());
+        assert!(validate_url("https://github.com/Long2902/pedago-van-ban/releases/download/v0.10.0/app.msi", false).is_ok());
         assert!(validate_url("https://objects.githubusercontent.com/github-production-release-asset/123", false).is_ok());
         assert!(validate_url("https://release-assets.githubusercontent.com/abc", false).is_ok());
         assert!(validate_url("https://github-releases.githubusercontent.com/abc", false).is_ok());
-        assert!(validate_url("https://api.github.com:443/repos/Long2902/wordcraft/releases/latest", false).is_ok());
+        assert!(validate_url("https://api.github.com:443/repos/Long2902/pedago-van-ban/releases/latest", false).is_ok());
 
         for bad in [
-            "http://api.github.com/repos/Long2902/wordcraft/releases/latest",
+            "http://api.github.com/repos/Long2902/pedago-van-ban/releases/latest",
             "https://evil.com/release.json",
             "https://raw.githubusercontent.com/attacker/repo/main/payload.msi",
             "https://attacker.githubusercontent.com/payload.msi",
             "https://evilgithubusercontent.com/payload.msi",
             "https://github.com.evil.com/payload.msi",
             "https://github.com@evil.com/payload.msi",
-            "https://api.github.com:8443/repos/Long2902/wordcraft/releases/latest",
+            "https://api.github.com:8443/repos/Long2902/pedago-van-ban/releases/latest",
             "https://[::1]/latest",
             "https://[::1]garbage/latest",
             "file:///etc/passwd",
@@ -1552,24 +1552,24 @@ mod tests {
         }
 
         // Component-aware Program Files prefix check rejects sibling prefixes like `Program Files Evil`.
-        assert!(path_starts_with_ci(Path::new("/Program Files/DuyLong Word/wordcraft.exe"), Path::new("/program files")));
+        assert!(path_starts_with_ci(Path::new("/Program Files/Pedago Văn bản/wordcraft.exe"), Path::new("/program files")));
         assert!(!path_starts_with_ci(Path::new("/Program Files Evil/wordcraft.exe"), Path::new("/Program Files")));
     }
 
     #[test]
     fn release_json_ignores_drafts_and_selects_platform_assets() {
-        let draft = br#"{"draft":true,"tag_name":"v9.9.9","html_url":"https://github.com/Long2902/wordcraft/releases/tag/v9.9.9","assets":[]}"#;
+        let draft = br#"{"draft":true,"tag_name":"v9.9.9","html_url":"https://github.com/Long2902/pedago-van-ban/releases/tag/v9.9.9","assets":[]}"#;
         assert!(parse_release_json(draft, "0.9.0", InstallKind::WindowsMsi, false).unwrap().is_none());
 
         let payload = br#"{
             "draft": false,
             "tag_name": "v0.10.0",
-            "html_url": "https://github.com/Long2902/wordcraft/releases/tag/v0.10.0",
+            "html_url": "https://github.com/Long2902/pedago-van-ban/releases/tag/v0.10.0",
             "body": "Notes",
             "assets": [
-                {"name": "wordcraft-0.10.0-windows-x64.msi", "browser_download_url": "https://github.com/Long2902/wordcraft/releases/download/v0.10.0/wordcraft-0.10.0-windows-x64.msi", "size": 1234},
-                {"name": "wordcraft-0.10.0-windows-x64-portable.zip", "browser_download_url": "https://github.com/Long2902/wordcraft/releases/download/v0.10.0/wordcraft-0.10.0-windows-x64-portable.zip", "size": 5678},
-                {"name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/Long2902/wordcraft/releases/download/v0.10.0/SHA256SUMS.txt", "size": 200}
+                {"name": "wordcraft-0.10.0-windows-x64.msi", "browser_download_url": "https://github.com/Long2902/pedago-van-ban/releases/download/v0.10.0/wordcraft-0.10.0-windows-x64.msi", "size": 1234},
+                {"name": "wordcraft-0.10.0-windows-x64-portable.zip", "browser_download_url": "https://github.com/Long2902/pedago-van-ban/releases/download/v0.10.0/wordcraft-0.10.0-windows-x64-portable.zip", "size": 5678},
+                {"name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/Long2902/pedago-van-ban/releases/download/v0.10.0/SHA256SUMS.txt", "size": 200}
             ]
         }"#;
         let msi = parse_release_json(payload, "0.9.0", InstallKind::WindowsMsi, false).unwrap().unwrap();
@@ -1591,21 +1591,24 @@ mod tests {
         assert!(select_asset(&univ_dmg, InstallKind::MacOsDmg, &["x64", "x86_64"]).0.is_some());
 
         // Windows MSI script quotes `$MsiPath` and waits via Start-Process -Wait -PassThru (safe across UAC and spaces).
+        assert!(windows_msi_script().is_ascii(), "MSI script must stay pure ASCII for Windows PowerShell 5.1");
         assert!(windows_msi_script().contains("$quotedMsi = '\"' + $MsiPath + '\"'"));
         assert!(windows_msi_script().contains("-Wait -PassThru"));
         assert!(windows_portable_script().contains(".bak"));
+        assert!(windows_portable_script().contains("pedago-van-ban-stage-"));
         let ps_fetch = windows_ps_fetch_script();
+        assert!(ps_fetch.is_ascii(), "fetch script must stay pure ASCII for Windows PowerShell 5.1");
         assert!(ps_fetch.contains("Blocked non-HTTPS redirect"));
-        assert!(ps_fetch.contains("DUYLONG_STRICT_HOST"));
+        assert!(ps_fetch.contains("PEDAGO_STRICT_HOST"));
         assert!(ps_fetch.contains("UserInfo"));
         assert!(ps_fetch.contains("$uri.Port -ne 443"));
-        assert!(ps_fetch.contains("DUYLONG_FETCH_MAX_BYTES"));
+        assert!(ps_fetch.contains("PEDAGO_FETCH_MAX_BYTES"));
     }
 
     #[test]
     fn windows_portable_script_supports_renamed_executables_and_rollback() {
         // Rust-side portable exe name validation allows spaces/brackets/Unicode and rejects traversal/control chars.
-        for good in ["wordcraft.exe", "Duy Long Word.exe", "Duy Long Word [2026].exe", "Duy Long Văn Bản.exe"] {
+        for good in ["wordcraft.exe", "Pedago Van ban.exe", "Pedago Van ban [2026].exe", "Pedago Văn bản.exe"] {
             assert_eq!(validate_portable_exe_name(good).unwrap(), good);
         }
         for bad in [
@@ -1695,14 +1698,14 @@ mod tests {
 
     #[test]
     fn offline_local_http_check_verified_download_tamper_and_missing_checksum_rejection() {
-        let payload_bytes = b"DuyLong Word synthetic installer bytes 0123456789".to_vec();
+        let payload_bytes = b"Pedago Van ban synthetic installer bytes 0123456789".to_vec();
         let mut h = Sha256::new();
         h.update(&payload_bytes);
         let good_hash = Sha256::hex(&h.finalize());
         let bad_hash = "0".repeat(64);
         let asset_name = "wordcraft-0.10.0-windows-x64.msi";
 
-        let dir = std::env::temp_dir().join(format!("duylong-updater-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pedago-updater-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
 
         // 1) Valid check + download + SHA-256 verification + pre-install re-verification.

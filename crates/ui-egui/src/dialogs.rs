@@ -1439,8 +1439,8 @@ pub fn show(app: &mut WordApp, ctx: &egui::Context) {
         Dialog::Refs(d) => d.title(),
         Dialog::Icons { .. } => "Icons",
         Dialog::PasteSpecial { .. } => "Paste Special",
-        Dialog::About { .. } => "About DuyLong Word",
-        Dialog::SaveChanges { .. } => "DuyLong Word",
+        Dialog::About { .. } => "About Pedago Văn bản",
+        Dialog::SaveChanges { .. } => "Pedago Văn bản",
         Dialog::DiscardRecovery { .. } => "Discard recovery copy",
         Dialog::RecipientList { .. } => "Recipient List",
         Dialog::SelectTable { .. } => "Select Table",
@@ -2693,7 +2693,7 @@ fn body(app: &mut WordApp, ui: &mut Ui, d: &mut Dialog) -> bool {
                     egui::ScrollArea::horizontal().id_salt("craft-about-word-models").show(ui, crate::credits::models_ui);
                 }
                 _ => {
-                    ui.label(egui::RichText::new(tl!("DuyLong Word")).font(semibold(22.0)));
+                    ui.label(egui::RichText::new(tl!("Pedago Văn bản")).font(semibold(22.0)));
                     let build = option_env!("WORDCRAFT_BUILD_SHA").map(|s| s.get(..8).unwrap_or(s)).unwrap_or(tl!("development build"));
                     ui.label(crate::i18n::fmt(tl!("Version {version} ({build})"), &[("version", env!("CARGO_PKG_VERSION")), ("build", build)]));
                     // Mô tả About đã được ẩn (chỉ giữ lại thông tin pháp lý bắt buộc).

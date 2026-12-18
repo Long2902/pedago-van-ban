@@ -2740,22 +2740,25 @@ template	Letter	Thư
 
 	Import…	Nhập…
 
-# In-app auto-updater
-	About DuyLong Word	Giới thiệu về DuyLong Word
+# Pedago Văn bản branding, built-in theme, template, and in-app auto-updater
+	Pedago Văn bản	Pedago Văn bản
+	About Pedago Văn bản	Giới thiệu về Pedago Văn bản
+	Pedago Lesson Plan	Giáo án Pedago
+	Pedago Học thuật	Pedago Học thuật
 	Updates	Cập nhật
 	Automatically check for updates on startup	Tự động kiểm tra bản cập nhật khi khởi động
 	Check for Updates	Kiểm tra bản cập nhật
 	Checking for updates…	Đang kiểm tra bản cập nhật…
 	You're up to date.	Bạn đang dùng phiên bản mới nhất.
 	Version {version} is available.	Đã có phiên bản {version}.
-	DuyLong Word {version} is available.	Đã có DuyLong Word {version}.
+	Pedago Văn bản {version} is available.	Đã có Pedago Văn bản {version}.
 	Update now	Cập nhật ngay
 	Open download page	Mở trang tải xuống
 	Release notes	Ghi chú phát hành
 	Later	Để sau
-	Downloading DuyLong Word {version}…	Đang tải xuống DuyLong Word {version}…
-	Downloading DuyLong Word {version}… {pct}%	Đang tải xuống DuyLong Word {version}… {pct}%
-	DuyLong Word {version} is ready to install.	DuyLong Word {version} đã sẵn sàng cài đặt.
+	Downloading Pedago Văn bản {version}…	Đang tải xuống Pedago Văn bản {version}…
+	Downloading Pedago Văn bản {version}… {pct}%	Đang tải xuống Pedago Văn bản {version}… {pct}%
+	Pedago Văn bản {version} is ready to install.	Pedago Văn bản {version} đã sẵn sàng cài đặt.
 	Restart & Install	Khởi động lại & Cài đặt
 	You have unsaved changes. Save before updating?	Bạn có thay đổi chưa lưu. Lưu trước khi cập nhật?
 	Save & Update	Lưu & Cập nhật

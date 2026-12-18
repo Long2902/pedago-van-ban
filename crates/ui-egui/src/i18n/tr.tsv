@@ -2696,3 +2696,13 @@ preview	Title	Örnek
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	Herhangi bir birimde bir boyut yazın, örneğin 5 cm veya 300 px. Diğer kenar da buna uyar, böylece resim oranlarını korur.
 
 	Import…	İçe aktar…
+
+# Pedago Văn bản branding, built-in theme, template, and in-app auto-updater
+	Pedago Văn bản	Pedago Văn bản
+	About Pedago Văn bản	Pedago Văn bản Hakkında
+	Pedago Lesson Plan	Pedago Ders Planı
+	Pedago Học thuật	Pedago Akademik
+	Pedago Văn bản {version} is available.	Pedago Văn bản {version} kullanılabilir.
+	Downloading Pedago Văn bản {version}…	Pedago Văn bản {version} indiriliyor…
+	Downloading Pedago Văn bản {version}… {pct}%	Pedago Văn bản {version} indiriliyor… %{pct}
+	Pedago Văn bản {version} is ready to install.	Pedago Văn bản {version} yüklenmeye hazır.

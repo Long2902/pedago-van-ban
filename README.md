@@ -1,4 +1,4 @@
-> **Independent modified build:** wordcraft has been customized. Not an official ArtCraft release, and not endorsed by ArtCraft. The original upstream project remains attributed below.
+> **Independent modified build — Pedago Văn bản (Pedago Office):** This repository is the Pedago Office fork (**Pedago Văn bản**), customized with Vietnamese academic theme (`Pedago Học thuật`), CV 5512 lesson plan template (`giao_an`), and side-by-side packaging/updater isolation. Not an official ArtCraft release, and not endorsed by ArtCraft. The original upstream WordCraft project remains attributed below under MIT OR Apache-2.0.
 
 <p align="center">
   <a href="https://getartcraft.com/">

@@ -2697,3 +2697,13 @@ preview	Title	Пример
 	Type a size in any unit, such as 5 cm or 300 px. The other side follows, so the picture keeps its proportions.	Введите размер в любых единицах, например 5 cm или 300 px. Другая сторона изменится вместе с ней, и рисунок сохранит пропорции.
 
 	Import…	Импорт…
+
+# Pedago Văn bản branding, built-in theme, template, and in-app auto-updater
+	Pedago Văn bản	Pedago Văn bản
+	About Pedago Văn bản	О программе Pedago Văn bản
+	Pedago Lesson Plan	План урока Pedago
+	Pedago Học thuật	Pedago Академический
+	Pedago Văn bản {version} is available.	Доступна версия Pedago Văn bản {version}.
+	Downloading Pedago Văn bản {version}…	Загрузка Pedago Văn bản {version}…
+	Downloading Pedago Văn bản {version}… {pct}%	Загрузка Pedago Văn bản {version}… {pct}%
+	Pedago Văn bản {version} is ready to install.	Pedago Văn bản {version} готов к установке.

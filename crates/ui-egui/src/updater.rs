@@ -341,9 +341,9 @@ fn progress_text(version: &str, downloaded: u64, total: Option<u64>) -> (String,
             let frac = (downloaded as f64 / t as f64).clamp(0.0, 1.0) as f32;
             let pct = (frac * 100.0).round() as u32;
             let pct_s = pct.to_string();
-            (i18n::fmt(tl!("Downloading DuyLong Word {version}… {pct}%"), &[("version", version), ("pct", &pct_s)]), Some(frac))
+            (i18n::fmt(tl!("Downloading Pedago Văn bản {version}… {pct}%"), &[("version", version), ("pct", &pct_s)]), Some(frac))
         }
-        None => (i18n::fmt(tl!("Downloading DuyLong Word {version}…"), &[("version", version)]), None),
+        None => (i18n::fmt(tl!("Downloading Pedago Văn bản {version}…"), &[("version", version)]), None),
     }
 }
 
@@ -365,14 +365,14 @@ pub fn show_banner(app: &mut WordApp, ui: &mut Ui) {
     let confirm_unsaved = app.update_ui.confirm_unsaved;
     let mut action: Option<Action> = None;
 
-    egui::Panel::top("duylong_update_banner")
+    egui::Panel::top("pedago_update_banner")
         .resizable(false)
         .frame(egui::Frame::NONE.fill(bg).inner_margin(Margin::symmetric(12, 6)).stroke(Stroke::new(1.0, t.border)))
         .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| match &status {
                 UpdateStatus::Available(info) => {
                     ui.label(
-                        RichText::new(i18n::fmt(tl!("DuyLong Word {version} is available."), &[("version", &info.version)])).font(semibold(13.0)),
+                        RichText::new(i18n::fmt(tl!("Pedago Văn bản {version} is available."), &[("version", &info.version)])).font(semibold(13.0)),
                     );
                     if info.asset_url.is_some() {
                         if ui.add(widgets::primary_button(ui, tl!("Update now"))).clicked() {
@@ -410,7 +410,7 @@ pub fn show_banner(app: &mut WordApp, ui: &mut Ui) {
                         }
                     } else {
                         ui.label(
-                            RichText::new(i18n::fmt(tl!("DuyLong Word {version} is ready to install."), &[("version", &info.version)]))
+                            RichText::new(i18n::fmt(tl!("Pedago Văn bản {version} is ready to install."), &[("version", &info.version)]))
                                 .font(semibold(13.0)),
                         );
                         if ui.add(widgets::primary_button(ui, tl!("Restart & Install"))).clicked() {
@@ -507,7 +507,7 @@ pub fn about_controls(app: &mut WordApp, ui: &mut Ui) {
                     action = Some(Action::CancelConfirm);
                 }
             } else {
-                ui.label(i18n::fmt(tl!("DuyLong Word {version} is ready to install."), &[("version", &info.version)]));
+                ui.label(i18n::fmt(tl!("Pedago Văn bản {version} is ready to install."), &[("version", &info.version)]));
                 if ui.add(widgets::primary_button(ui, tl!("Restart & Install"))).clicked() {
                     action = Some(Action::RequestInstall(info.clone(), file.clone(), expected_sha256.clone()));
                 }
@@ -541,9 +541,9 @@ mod tests {
         UpdateInfo {
             version: "0.10.0".into(),
             tag_name: "v0.10.0".into(),
-            html_url: "https://github.com/Long2902/wordcraft/releases/tag/v0.10.0".into(),
+            html_url: "https://github.com/Long2902/pedago-van-ban/releases/tag/v0.10.0".into(),
             notes: "Bug fixes".into(),
-            asset_url: Some("https://github.com/Long2902/wordcraft/releases/download/v0.10.0/wordcraft-0.10.0-windows-x64.msi".into()),
+            asset_url: Some("https://github.com/Long2902/pedago-van-ban/releases/download/v0.10.0/wordcraft-0.10.0-windows-x64.msi".into()),
             asset_name: Some("wordcraft-0.10.0-windows-x64.msi".into()),
             asset_size: Some(1000),
             checksums_url: None,

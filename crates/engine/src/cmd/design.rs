@@ -7,6 +7,26 @@ use wordcraft_doc::{Watermark, styles};
 use super::sel_result;
 use crate::{CmdError, CmdResult, CommandSpec, Session, p};
 
+/// Built-in Vietnamese academic theme shared across Pedago Office.
+pub const PEDAGO_THEME_NAME: &str = "Pedago Học thuật";
+
+/// Full 12-slot OOXML colour scheme for [`PEDAGO_THEME_NAME`]
+/// (`dk1, lt1, dk2, lt2, accent1..6, hlink, folHlink`).
+pub const PEDAGO_THEME_COLORS: [Rgb; 12] = [
+    Rgb(0x11, 0x18, 0x27),
+    Rgb(0xFF, 0xFF, 0xFF),
+    Rgb(0x1B, 0x3A, 0x6B),
+    Rgb(0xF1, 0xF5, 0xF9),
+    Rgb(0x1F, 0x4E, 0x8C),
+    Rgb(0xB4, 0x53, 0x09),
+    Rgb(0x0F, 0x76, 0x6E),
+    Rgb(0x25, 0x63, 0xEB),
+    Rgb(0xB9, 0x1C, 0x1C),
+    Rgb(0x6D, 0x28, 0xD9),
+    Rgb(0x1D, 0x4E, 0xD8),
+    Rgb(0x5B, 0x21, 0xB6),
+];
+
 /// Our own themes: (name, heading font, body font, accent colours).
 pub const THEMES: &[(&str, &str, &str, [Rgb; 6])] = &[
     (
@@ -45,6 +65,12 @@ pub const THEMES: &[(&str, &str, &str, [Rgb; 6])] = &[
         "Gill Sans",
         [Rgb(0x58, 0x81, 0x57), Rgb(0x3A, 0x5A, 0x40), Rgb(0xA3, 0xB1, 0x8A), Rgb(0xDA, 0xD7, 0xCD), Rgb(0x34, 0x4E, 0x41), Rgb(0xBC, 0x6C, 0x25)],
     ),
+    (
+        PEDAGO_THEME_NAME,
+        "Times New Roman",
+        "Times New Roman",
+        [Rgb(0x1F, 0x4E, 0x8C), Rgb(0xB4, 0x53, 0x09), Rgb(0x0F, 0x76, 0x6E), Rgb(0x25, 0x63, 0xEB), Rgb(0xB9, 0x1C, 0x1C), Rgb(0x6D, 0x28, 0xD9)],
+    ),
 ];
 
 pub fn specs() -> Vec<CommandSpec> {
@@ -59,8 +85,11 @@ pub fn specs() -> Vec<CommandSpec> {
         .params(r#"{"heading": string, "body"?: string}"#),
         CommandSpec::new("design.themeColors", "Colors", "Design › Document Formatting", |s, v| {
             let name = p::req_str(v, "name")?;
-            let t = THEMES.iter().find(|t| t.0.eq_ignore_ascii_case(name)).ok_or_else(|| CmdError::Params(format!("unknown colours `{name}`")))?;
+            let t = find_theme(name).ok_or_else(|| CmdError::Params(format!("unknown colours `{name}`")))?;
             set_accent(s, t.3[0]);
+            if t.0 == PEDAGO_THEME_NAME {
+                s.doc.settings.theme_colors = PEDAGO_THEME_COLORS.to_vec();
+            }
             sel_result(s)
         }),
         CommandSpec::new("design.styleSet", "Style Set", "Design › Document Formatting", style_set)
@@ -90,11 +119,15 @@ pub fn specs() -> Vec<CommandSpec> {
     ]
 }
 
-fn set_fonts(s: &mut Session, heading: &str, body: &str) {
-    s.doc.settings.major_font = heading.into();
-    s.doc.settings.minor_font = body.into();
-    s.doc.styles.default_chr.font = Some(body.into());
-    for st in &mut s.doc.styles.styles {
+fn find_theme(name: &str) -> Option<&'static (&'static str, &'static str, &'static str, [Rgb; 6])> {
+    THEMES.iter().find(|t| t.0.eq_ignore_ascii_case(name) || t.0.to_lowercase() == name.to_lowercase())
+}
+
+pub(crate) fn apply_fonts(doc: &mut wordcraft_doc::Document, heading: &str, body: &str) {
+    doc.settings.major_font = heading.into();
+    doc.settings.minor_font = body.into();
+    doc.styles.default_chr.font = Some(body.into());
+    for st in &mut doc.styles.styles {
         if let Some(f) = &st.chr.font
             && (f == styles::HEADING_FONT || st.id.starts_with("Heading") || st.id == "Title")
         {
@@ -105,8 +138,8 @@ fn set_fonts(s: &mut Session, heading: &str, body: &str) {
     }
 }
 
-fn set_accent(s: &mut Session, accent: Rgb) {
-    for st in &mut s.doc.styles.styles {
+pub(crate) fn apply_accent(doc: &mut wordcraft_doc::Document, accent: Rgb) {
+    for st in &mut doc.styles.styles {
         if st.id.starts_with("Heading") && st.id.len() == 8 && st.id.as_bytes().get(7).is_some_and(|d| *d <= b'5')
             || st.id == "IntenseQuote"
             || st.id == "IntenseEmphasis"
@@ -120,24 +153,36 @@ fn set_accent(s: &mut Session, accent: Rgb) {
             }
         }
     }
-    if let Some(c) = s.doc.settings.theme_colors.get_mut(4) {
+    if let Some(c) = doc.settings.theme_colors.get_mut(4) {
         *c = accent;
     }
 }
 
+fn set_fonts(s: &mut Session, heading: &str, body: &str) {
+    apply_fonts(&mut s.doc, heading, body);
+}
+
+fn set_accent(s: &mut Session, accent: Rgb) {
+    apply_accent(&mut s.doc, accent);
+}
+
 fn theme(s: &mut Session, v: &Value) -> CmdResult {
     let name = p::req_str(v, "name")?;
-    let t = THEMES.iter().find(|t| t.0.eq_ignore_ascii_case(name)).ok_or_else(|| CmdError::Params(format!("unknown theme `{name}`")))?;
+    let t = find_theme(name).ok_or_else(|| CmdError::Params(format!("unknown theme `{name}`")))?;
     set_fonts(s, t.1, t.2);
     set_accent(s, t.3[0]);
     s.doc.settings.theme_name = t.0.into();
-    let mut colors = s.doc.settings.theme_colors.clone();
-    for (i, c) in t.3.iter().enumerate() {
-        if let Some(x) = colors.get_mut(4 + i) {
-            *x = *c;
+    if t.0 == PEDAGO_THEME_NAME {
+        s.doc.settings.theme_colors = PEDAGO_THEME_COLORS.to_vec();
+    } else {
+        let mut colors = s.doc.settings.theme_colors.clone();
+        for (i, c) in t.3.iter().enumerate() {
+            if let Some(x) = colors.get_mut(4 + i) {
+                *x = *c;
+            }
         }
+        s.doc.settings.theme_colors = colors;
     }
-    s.doc.settings.theme_colors = colors;
     sel_result(s)
 }
 

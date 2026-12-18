@@ -1,4 +1,4 @@
-name: DuyLong Word Release
+name: Pedago Văn bản Release
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: duylong-release-${{ github.ref }}
+  group: pedago-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -134,7 +134,7 @@ jobs:
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: duylong-word-${{ env.RELEASE_VERSION }}-windows-x64
+          name: pedago-van-ban-${{ env.RELEASE_VERSION }}-windows-x64
           path: |
             dist/release/*.msi
             dist/release/*-portable.zip
@@ -175,7 +175,7 @@ jobs:
               'release', 'create', $env:RELEASE_TAG,
               '--draft',
               '--target', $env:TARGET_COMMIT,
-              '--title', "DuyLong Word $env:RELEASE_TAG",
+              '--title', "Pedago Văn bản $env:RELEASE_TAG",
               '--generate-notes'
             )
             if ($env:RELEASE_VERSION -like '*-*') {

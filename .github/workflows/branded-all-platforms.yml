@@ -1,6 +1,6 @@
 # Build all publisher-equivalent formats from a branded fork.
 # Trigger ONLY by deliberately pushing a build-all/* branch.
-name: Long2902 | Build ALL platform formats
+name: Pedago Office | Build ALL platform formats
 on:
   push:
     branches: ["build-all/**"]
@@ -15,7 +15,7 @@ jobs:
     uses: storytold/craft-common-actions/.github/workflows/release.yml@main
     with:
       app-name: wordcraft
-      app-title: "DuyLong Word"
+      app-title: "Pedago Văn bản"
       craft-fonts-ref: "8dcdacd5153e64560d109541a47d806f26f048c0"
       has-web: true
       has-freebsd: true
