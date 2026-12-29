@@ -272,9 +272,10 @@ pub fn pedago_lesson_plan() -> Document {
 
     // Bảng thông tin chung (Môn học, Lớp, Thời lượng, Ngày soạn).
     let meta_rows = [
+        ["Thông tin chung", "Nội dung"],
         ["Môn học / Hoạt động giáo dục", "[Nhập tên môn học]"],
         ["Lớp", "[Nhập khối / lớp]"],
-        ["Thời lượng thực hiện", "[02 tiết — 90 phút]"],
+        ["Thời lượng thực hiện", "[01 tiết — 45 phút]"],
         ["Ngày soạn", "[Ngày ... tháng ... năm ...]"],
     ];
     let mut meta_table = Table::new(meta_rows.len(), 2, text_w);
@@ -282,7 +283,7 @@ pub fn pedago_lesson_plan() -> Document {
     for (r, row) in meta_rows.iter().enumerate() {
         for (c, txt) in row.iter().enumerate() {
             if let Some(cell) = meta_table.rows.get_mut(r).and_then(|x| x.cells.get_mut(c)) {
-                let p = if c == 0 {
+                let p = if r == 0 || c == 0 {
                     let mut p = Paragraph::new();
                     add(&mut p, txt, bold());
                     p
@@ -292,6 +293,9 @@ pub fn pedago_lesson_plan() -> Document {
                 cell.blocks = vec![para_block(p)];
             }
         }
+    }
+    if let Some(r) = meta_table.rows.first_mut() {
+        r.props.header = true;
     }
     b.push(Block::Table(meta_table));
 
@@ -514,5 +518,15 @@ mod tests {
         }
         let themed_reloaded = wordcraft_docx::read(&themed_bytes).unwrap();
         assert_eq!(themed_reloaded.settings.theme_colors.as_slice(), &PEDAGO_THEME_COLORS);
+
+        // 3) Switching away from Pedago resets non-accent slots to THEME_COLORS (no color leak).
+        themed.run("design.theme", &json!({"name": "Studio"})).unwrap();
+        assert_eq!(themed.doc.settings.theme_name, "Studio");
+        assert_eq!(&themed.doc.settings.theme_colors[..4], &wordcraft_doc::THEME_COLORS[..4]);
+        assert_eq!(&themed.doc.settings.theme_colors[10..12], &wordcraft_doc::THEME_COLORS[10..12]);
+        themed.run("design.theme", &json!({"name": "Pedago Học thuật"})).unwrap();
+        themed.run("design.themeColors", &json!({"name": "Studio"})).unwrap();
+        assert_eq!(&themed.doc.settings.theme_colors[..4], &wordcraft_doc::THEME_COLORS[..4]);
+        assert_eq!(&themed.doc.settings.theme_colors[10..12], &wordcraft_doc::THEME_COLORS[10..12]);
     }
 }

@@ -89,6 +89,14 @@ pub fn specs() -> Vec<CommandSpec> {
             set_accent(s, t.3[0]);
             if t.0 == PEDAGO_THEME_NAME {
                 s.doc.settings.theme_colors = PEDAGO_THEME_COLORS.to_vec();
+            } else {
+                let mut colors = wordcraft_doc::THEME_COLORS.to_vec();
+                for (i, c) in t.3.iter().enumerate() {
+                    if let Some(x) = colors.get_mut(4 + i) {
+                        *x = *c;
+                    }
+                }
+                s.doc.settings.theme_colors = colors;
             }
             sel_result(s)
         }),
@@ -175,7 +183,7 @@ fn theme(s: &mut Session, v: &Value) -> CmdResult {
     if t.0 == PEDAGO_THEME_NAME {
         s.doc.settings.theme_colors = PEDAGO_THEME_COLORS.to_vec();
     } else {
-        let mut colors = s.doc.settings.theme_colors.clone();
+        let mut colors = wordcraft_doc::THEME_COLORS.to_vec();
         for (i, c) in t.3.iter().enumerate() {
             if let Some(x) = colors.get_mut(4 + i) {
                 *x = *c;
