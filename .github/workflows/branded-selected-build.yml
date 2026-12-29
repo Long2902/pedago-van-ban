@@ -17,7 +17,7 @@ jobs:
       CARGO_INCREMENTAL: '0'
       CARGO_TERM_COLOR: always
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-apple-darwin,aarch64-apple-darwin
@@ -25,7 +25,7 @@ jobs:
       - name: Build macOS universal (ad-hoc signed, NOT notarized)
         shell: bash
         run: bash packaging/macos/package.sh --arch universal
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wordcraft-macos-universal-dmg
           path: dist/release/*-macos-universal.dmg
